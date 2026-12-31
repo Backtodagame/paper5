@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/module
+/cloud_user_frames
+/gif
+/gif_frames
+/logs
+/output
