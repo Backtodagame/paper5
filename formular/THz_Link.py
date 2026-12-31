@@ -152,7 +152,7 @@ def cal_R_UAV_batch(
 
     # Eq. (8): Small-scale fading α-μ
     if use_fading:
-        h_f = _sample_alpha_mu_torch(d.shape, device=device)
+        h_f = _sample_alpha_mu_torch(d.shape, device=user_pos.device)
     else:
         h_f = torch.ones_like(d)
 
@@ -196,7 +196,7 @@ def cal_R_HAP_batch(
     h_g = torch.pow(10.0, -fog_exponent)
 
     if use_fading:
-        h_f = _sample_alpha_mu_torch(d.shape, device=device)
+        h_f = _sample_alpha_mu_torch(d.shape, device=user_pos.device)
     else:
         h_f = torch.ones_like(d)
 
