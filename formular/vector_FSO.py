@@ -36,7 +36,7 @@ PARAMS = {
     'v_wind': v_wind,  # Tốc độ gió (m/s)
     'lamda': lamda,  # Bước sóng FSO (1.55 µm)
     'Dr': Dr / 100,  # Đường kính thu (8 cm)
-    'H_atm': 500000,  # Độ cao tầng khí quyển (m)
+    'H_atm': 20000,  # Độ cao tầng khí quyển (m)
     'H_OGS': H_OGS,  # Độ cao trạm mặt đất (m)
     'sigma_n': sigma_n,
 }
