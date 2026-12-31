@@ -1,6 +1,6 @@
 import torch
 from formular.vector_FSO import *
-from formular.RF_Link import *
+from formular.THz_Link import *
 import torch.nn as nn
 import torch.nn.functional as F
 import matplotlib.pyplot as plt
