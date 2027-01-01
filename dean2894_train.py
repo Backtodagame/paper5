@@ -17,18 +17,16 @@ import random
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 n_episodes = 2500
+num_steps = 300
 n_steps_test = 500
 
 # Tham số mô phỏng
 area_size = 1500
-num_cells = 12
-cell_size = 120
 num_users = 200
 num_uav = 3
 H_OGS = 250
 H_atm = 20000
 radius = 250
-num_steps = 300
 STEP = 20
 
 # DQN params
@@ -37,7 +35,7 @@ batch_size = 64
 gamma = 0.99
 epsilon_start = 1.0
 epsilon_min = 0.05
-epsilon_decay = (epsilon_start - epsilon_min) / (3000 * 300 * 0.75)
+epsilon_decay = (epsilon_start - epsilon_min) / (n_episodes * num_steps * 1/3)
 learning_rate = 0.001
 
 
@@ -344,7 +342,7 @@ def user_association_and_reward_opti_single(uav_pos, user_pos_np, clwc_map_t, HA
             clwc_map_torch = clwc_map_t.detach().to(torch.float32).to(device)
 
         Rthres = torch.tensor(0.6e9, device=device)
-        w, p = 0.3, 0.5
+        w = 0.3
 
         x_idx = uav_pos_torch[:, 0].long().clamp(0, clwc_map_torch.shape[1] - 1)
         y_idx = uav_pos_torch[:, 1].long().clamp(0, clwc_map_torch.shape[0] - 1)
@@ -360,7 +358,7 @@ def user_association_and_reward_opti_single(uav_pos, user_pos_np, clwc_map_t, HA
 
         dists = torch.norm(user_pos[:, :2].unsqueeze(1) - uav_pos_torch[:, :2], dim=2)
         in_range = dists <= radius
-        all_uav_rates = cal_R_UAV_batch(user_pos, uav_pos_torch)
+        all_uav_rates = cal_R_UAV_batch(user_pos, uav_pos_torch,use_fading=True)
         hap_rates = cal_R_HAP_batch(user_pos, HAP_pos_torch)
         better_than_HAP = all_uav_rates > hap_rates.unsqueeze(1)
         valid = in_range & better_than_HAP
@@ -391,23 +389,14 @@ def user_association_and_reward_opti_single(uav_pos, user_pos_np, clwc_map_t, HA
         RUAV = torch.from_numpy(RUAV).to(device)
         total_rate = torch.sum(RUAV)
         total_capac = torch.sum(CFSO)
-        thres = 3 * Rthres
+        thres = num_uav * Rthres
 
-        if cloud_awareness:
-            sqrt_sum = torch.sqrt((total_rate * total_capac / thres ** 2))
-        else :
-            sqrt_sum = torch.sqrt((total_rate / thres))  # khong co cloud
-
+        sqrt_sum = torch.sqrt((total_rate * total_capac / thres ** 2))
         r_global = sqrt_sum - (0.0 if torch.all(RUAV > Rthres) else 1.0)
-
-        if cloud_awareness :
-            sqrt_term = torch.sqrt((RUAV / Rthres) * (CFSO / Rthres))
-        else :
-            sqrt_term = torch.sqrt((RUAV / Rthres))
-
+        sqrt_term = torch.sqrt((RUAV / Rthres) * (CFSO / Rthres))
         r_local = torch.where(RUAV > Rthres, sqrt_term , sqrt_term  - 1)
-
         r_total = w * r_global + (1 - w) * r_local
+
         rewards = r_total.tolist()
         return rewards, alpha, beta, RUAV.cpu().numpy(),CFSO.cpu().numpy()
 

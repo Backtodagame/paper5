@@ -1,6 +1,11 @@
-from .parameters import *
+# from .parameters import *
 import numpy as np
 
+if __name__ =='__main__':
+    from parameters import * 
+else :
+    from .parameters import * 
+    
 def distance(x_user, y_user, z_user, x_des, y_des, z_des):
     dx = x_des - x_user
     dy = y_des - y_user
